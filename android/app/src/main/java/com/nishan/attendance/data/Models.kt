@@ -52,8 +52,7 @@ data class AuthResponse(
 data class SectionItem(
     val id: String,
     val code: String,
-    val department: String,
-    val semester: Int
+    val department: String
 )
 
 data class StudentOnboardingRequest(

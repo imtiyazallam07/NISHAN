@@ -51,9 +51,8 @@ ADMIN_HTML = """<!DOCTYPE html>
       <div class="card">
         <h2>1. Sections</h2>
         <div class="row">
-          <input id="secCode" placeholder="Code (e.g. CSE-A)" />
-          <input id="secDept" placeholder="Department (e.g. CSE)" />
-          <input id="secSem" type="number" value="5" min="1" max="12" style="max-width:85px;" />
+          <input id="secCode" placeholder="Code (e.g. 24E1P2)" />
+          <input id="secDept" placeholder="Department (e.g. CSE (IoT))" />
           <button onclick="createSection()">Add Section</button>
         </div>
         <div id="sectionsList"></div>
@@ -158,7 +157,7 @@ ADMIN_HTML = """<!DOCTYPE html>
           api("/api/v1/admin/students" + (document.getElementById("filterSection").value ? "?section_id=" + document.getElementById("filterSection").value : ""))
         ]);
 
-        document.getElementById("sectionsList").innerHTML = sections.map(s => `<span class="pill" style="margin:3px;">${s.code} (${s.department || "Gen"} · Sem ${s.semester})</span>`).join("");
+        document.getElementById("sectionsList").innerHTML = sections.map(s => `<span class="pill" style="margin:3px;">${s.code}${s.department ? ` (${s.department})` : ""}</span>`).join("");
         document.getElementById("subjectsList").innerHTML = subjects.map(s => `<span class="pill" style="margin:3px;">${s.code} · ${s.name}</span>`).join("");
 
         const secOpts = sections.map(s => `<option value="${s.id}">${s.code}</option>`).join("");
@@ -189,7 +188,7 @@ ADMIN_HTML = """<!DOCTYPE html>
 
     async function createSection() {
       try {
-        await api("/api/v1/admin/sections", { method: "POST", body: JSON.stringify({ code: secCode.value, department: secDept.value, semester: Number(secSem.value) }) });
+        await api("/api/v1/admin/sections", { method: "POST", body: JSON.stringify({ code: secCode.value, department: secDept.value }) });
         secCode.value = ""; toast("Section added"); loadAll();
       } catch (e) { toast(e.message, true); }
     }

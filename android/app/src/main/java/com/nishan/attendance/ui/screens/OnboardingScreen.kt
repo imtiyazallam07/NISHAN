@@ -151,7 +151,7 @@ fun OnboardingScreen(
                         ) {
                             sections.forEach { sec ->
                                 DropdownMenuItem(
-                                    text = { Text("${sec.code} (${sec.department.ifBlank { "Sem ${sec.semester}" }})") },
+                                    text = { Text(if (sec.department.isNotBlank()) "${sec.code} (${sec.department})" else sec.code) },
                                     onClick = {
                                         selectedSection = sec
                                         dropdownExpanded = false

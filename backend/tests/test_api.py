@@ -69,13 +69,18 @@ def _run_full_flow_assertions(client: TestClient, cfg: Settings, now_box: list[i
     assert client.get("/api/v1/admin/sections").status_code == 401
 
     # 2. Admin creates Sections, Subjects, Teachers, and Assignments
-    sec_a = client.post("/api/v1/admin/sections", json={"code": "CSE-A", "department": "CSE", "semester": 5}, headers=admin_hdr)
+    sec_a = client.post("/api/v1/admin/sections", json={"code": "CSE-A", "department": "CSE"}, headers=admin_hdr)
     assert sec_a.status_code == 201
+    assert "semester" not in sec_a.json()
     sec_a_id = sec_a.json()["id"]
 
-    sec_b = client.post("/api/v1/admin/sections", json={"code": "CSE-B", "department": "CSE", "semester": 5}, headers=admin_hdr)
+    sec_b = client.post("/api/v1/admin/sections", json={"code": "CSE-B", "department": "CSE"}, headers=admin_hdr)
     assert sec_b.status_code == 201
     sec_b_id = sec_b.json()["id"]
+
+    public_sections = {s["code"]: s["department"] for s in client.get("/api/v1/sections").json()}
+    assert public_sections.get("24E1P2") == "CSE (IoT)"
+    assert public_sections.get("24E1Q1") == "CSE (IoT)"
 
     sub1 = client.post("/api/v1/admin/subjects", json={"code": "CS-301", "name": "Operating Systems"}, headers=admin_hdr)
     assert sub1.status_code == 201

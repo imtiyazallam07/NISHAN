@@ -1,5 +1,5 @@
 from typing import Generator
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, inspect, text
 from sqlalchemy.orm import Session, sessionmaker
 
 from .models import Base
@@ -41,6 +41,10 @@ class Database:
 
     def create_tables(self) -> None:
         Base.metadata.create_all(bind=self.engine)
+        cols = {c["name"] for c in inspect(self.engine).get_columns("sections")}
+        if "semester" in cols:
+            with self.engine.begin() as conn:
+                conn.execute(text("ALTER TABLE sections DROP COLUMN semester"))
 
     def get_session(self) -> Generator[Session, None, None]:
         _ = self.engine

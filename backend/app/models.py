@@ -31,7 +31,6 @@ class Section(Base):
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
     code: Mapped[str] = mapped_column(String(32), unique=True, nullable=False)
     department: Mapped[str] = mapped_column(String(64), default="", nullable=False)
-    semester: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
 
 

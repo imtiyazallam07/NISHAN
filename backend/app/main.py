@@ -86,10 +86,30 @@ def create_app(
             except Exception:
                 logger.exception("Periodic attendance buffer flush failed; keeping records in pool for retry.")
 
+    def seed_default_sections() -> None:
+        defaults = [("24E1P2", "CSE (IoT)"), ("24E1Q1", "CSE (IoT)")]
+        with Session(database.engine) as db_sess:
+            existing = {
+                s.code.upper(): s
+                for s in db_sess.scalars(select(Section).where(Section.code.in_([c for c, _ in defaults]))).all()
+            }
+            changed = False
+            for code, dept in defaults:
+                sec = existing.get(code)
+                if sec is None:
+                    db_sess.add(Section(code=code, department=dept))
+                    changed = True
+                elif not sec.department:
+                    sec.department = dept
+                    changed = True
+            if changed:
+                db_sess.commit()
+
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
         validate_production_secrets(cfg)
         database.create_tables()
+        seed_default_sections()
         flush_task = asyncio.create_task(periodic_flush_loop())
         try:
             yield
@@ -264,7 +284,7 @@ def create_app(
     @app.get("/api/v1/sections")
     def list_public_sections(db: Session = Depends(get_db)):
         rows = db.scalars(select(Section).order_by(Section.code)).all()
-        return [{"id": s.id, "code": s.code, "department": s.department, "semester": s.semester} for s in rows]
+        return [{"id": s.id, "code": s.code, "department": s.department} for s in rows]
 
     @app.post("/api/v1/student/onboarding")
     def complete_student_onboarding(
@@ -841,7 +861,7 @@ def create_app(
     @app.get("/api/v1/admin/sections")
     def admin_list_sections(_admin: str = Depends(require_admin), db: Session = Depends(get_db)):
         rows = db.scalars(select(Section).order_by(Section.code)).all()
-        return [{"id": s.id, "code": s.code, "department": s.department, "semester": s.semester} for s in rows]
+        return [{"id": s.id, "code": s.code, "department": s.department} for s in rows]
 
     @app.post("/api/v1/admin/sections", status_code=201)
     def admin_create_section(
@@ -849,14 +869,14 @@ def create_app(
         _admin: str = Depends(require_admin),
         db: Session = Depends(get_db),
     ):
-        sec = Section(code=payload.code.strip().upper(), department=payload.department.strip(), semester=payload.semester)
+        sec = Section(code=payload.code.strip().upper(), department=payload.department.strip())
         db.add(sec)
         try:
             db.commit()
         except IntegrityError:
             db.rollback()
             return rejected("DUPLICATE_SECTION", "Section code already exists.")
-        return {"id": sec.id, "code": sec.code, "department": sec.department, "semester": sec.semester}
+        return {"id": sec.id, "code": sec.code, "department": sec.department}
 
     @app.get("/api/v1/admin/subjects")
     def admin_list_subjects(_admin: str = Depends(require_admin), db: Session = Depends(get_db)):

@@ -22,7 +22,9 @@ import androidx.credentials.ClearCredentialStateRequest
 import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
+import androidx.credentials.exceptions.NoCredentialException
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
+import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.nishan.attendance.data.ActiveSessionInfo
 import com.nishan.attendance.data.ApiErrorResponse
@@ -188,15 +190,28 @@ private fun NishanRoot() {
             isAuthLoading = true
             authError = null
             try {
+                if (BuildConfig.GOOGLE_WEB_CLIENT_ID.startsWith("YOUR_")) {
+                    authError = "Google Web Client ID is not configured in android/env.json."
+                    return@launch
+                }
                 val cm = CredentialManager.create(context)
-                val googleIdOption = GetGoogleIdOption.Builder()
-                    .setFilterByAuthorizedAccounts(false)
-                    .setServerClientId(BuildConfig.GOOGLE_WEB_CLIENT_ID)
-                    .build()
-                val req = GetCredentialRequest.Builder()
-                    .addCredentialOption(googleIdOption)
-                    .build()
-                val result = cm.getCredential(context, req)
+                val result = try {
+                    val googleIdOption = GetGoogleIdOption.Builder()
+                        .setFilterByAuthorizedAccounts(false)
+                        .setServerClientId(BuildConfig.GOOGLE_WEB_CLIENT_ID)
+                        .build()
+                    val req = GetCredentialRequest.Builder()
+                        .addCredentialOption(googleIdOption)
+                        .build()
+                    cm.getCredential(context, req)
+                } catch (_: NoCredentialException) {
+                    val signInOption = GetSignInWithGoogleOption.Builder(BuildConfig.GOOGLE_WEB_CLIENT_ID)
+                        .build()
+                    val fallbackReq = GetCredentialRequest.Builder()
+                        .addCredentialOption(signInOption)
+                        .build()
+                    cm.getCredential(context, fallbackReq)
+                }
                 val cred = result.credential
                 if (cred is CustomCredential && cred.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
                     val googleCred = GoogleIdTokenCredential.createFrom(cred.data)

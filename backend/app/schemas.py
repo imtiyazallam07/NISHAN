@@ -37,7 +37,6 @@ class ManualAttendanceRequest(BaseModel):
 class AdminSectionCreate(BaseModel):
     code: str = Field(..., min_length=1, max_length=32)
     department: str = Field(default="", max_length=64)
-    semester: int = Field(default=1, ge=1, le=12)
 
 
 class AdminSubjectCreate(BaseModel):
