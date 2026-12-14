@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: nishan-backend
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 1
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.0
+      - key: DATABASE_URL
+        sync: false
+      - key: SECRET_KEY
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: GOOGLE_WEB_CLIENT_ID
+        sync: false
+      - key: ADMIN_EMAILS
+        sync: false
+      - key: ADMIN_SECRET_KEY
+        sync: false
+      - key: BARCODE_TTL_SEC
+        value: "20"
+      - key: MAX_CLOCK_SKEW_FUTURE_SEC
+        value: "3"
+      - key: ALLOW_DEV_TEACHER
+        value: "true"

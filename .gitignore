@@ -1,0 +1,47 @@
+# Secrets & local environment configs (NEVER commit)
+env.json
+**/env.json
+.env
+**/.env
+**/.env.*
+!**/.env.example
+!**/env.example.json
+AttendanceBarcode/secrets.h
+credentials.json
+**/credentials*.json
+*service-account*.json
+**/*service-account*.json
+
+# Planning & Figma design references
+Plan.md
+.Student/
+.Teacher/
+
+# Databases & test artifacts
+*.db
+*.sqlite
+*.sqlite3
+__pycache__/
+**/__pycache__/
+.pytest_cache/
+**/.pytest_cache/
+.venv/
+venv/
+
+# Android local / build outputs / signing keys
+android/local.properties
+android/.gradle/
+android/build/
+android/**/build/
+*.apk
+*.aab
+*.keystore
+*.jks
+google-services.json
+**/google-services.json
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
